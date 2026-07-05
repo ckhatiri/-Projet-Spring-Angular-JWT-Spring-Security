@@ -1,0 +1,22 @@
+<h3 class="mb-3"><i class="bi bi-robot"></i> Assistant AI</h3>
+
+<div class="card shadow-sm" style="max-width: 700px;">
+  <div class="card-body" style="height: 420px; overflow-y: auto;">
+    <div *ngFor="let m of messages" class="d-flex mb-2" [class.justify-content-end]="m.from === 'user'">
+      <div class="p-2 rounded-3"
+           [class.bg-primary]="m.from === 'user'" [class.text-white]="m.from === 'user'"
+           [class.bg-light]="m.from === 'bot'"
+           style="max-width: 80%;">
+        <i class="bi" [class.bi-robot]="m.from === 'bot'" [class.bi-person]="m.from === 'user'"></i>
+        {{ m.text }}
+      </div>
+    </div>
+    <div *ngIf="loading" class="text-muted small"><span class="spinner-border spinner-border-sm"></span> L'assistant réfléchit...</div>
+  </div>
+  <div class="card-footer">
+    <form (ngSubmit)="send()" class="d-flex gap-2">
+      <input type="text" class="form-control" placeholder="Ex: Quels sont les frais de retrait à l'étranger ?" [(ngModel)]="question" name="question">
+      <button type="submit" class="btn btn-primary" [disabled]="loading"><i class="bi bi-send"></i></button>
+    </form>
+  </div>
+</div>

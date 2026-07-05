@@ -1,0 +1,84 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3><i class="bi bi-credit-card"></i> Gestion des comptes
+    <span class="fs-6 text-muted" *ngIf="customerIdFilter">— client {{ customerName(customerIdFilter) }}</span>
+  </h3>
+  <div>
+    <a routerLink="/accounts" class="btn btn-outline-secondary me-2" *ngIf="customerIdFilter">Voir tous les comptes</a>
+    <button class="btn btn-primary" (click)="openNewForm()"><i class="bi bi-plus-lg"></i> Nouveau compte</button>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4" *ngIf="showForm">
+  <div class="card-body">
+    <h5>Nouveau compte bancaire</h5>
+    <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+    <form (ngSubmit)="createAccount()" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Client</label>
+        <select class="form-select" name="customerId" [(ngModel)]="newAccount.customerId" required>
+          <option value="" disabled>Choisir...</option>
+          <option *ngFor="let c of customers" [value]="c.id">{{ c.firstName }} {{ c.lastName }}</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select class="form-select" name="accountType" [(ngModel)]="newAccount.accountType">
+          <option value="CA">Compte courant</option>
+          <option value="SA">Compte épargne</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Solde initial</label>
+        <input type="number" class="form-control" name="initialBalance" [(ngModel)]="newAccount.initialBalance">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">{{ newAccount.accountType === 'CA' ? 'Découvert autorisé' : "Taux d'intérêt (%)" }}</label>
+        <input type="number" class="form-control" name="overDraftOrInterestRate" [(ngModel)]="newAccount.overDraftOrInterestRate">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-success me-2"><i class="bi bi-check-lg"></i> Créer</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelForm()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle bg-white shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>Compte</th>
+        <th>Client</th>
+        <th>Type</th>
+        <th>Solde</th>
+        <th>Détail</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of accounts">
+        <td><code>{{ a.accountId }}</code></td>
+        <td>{{ customerName(a.customerId) }}</td>
+        <td>
+          <span class="badge" [class.bg-info]="a.type === 'CA'" [class.bg-success]="a.type === 'SA'">
+            {{ a.type === 'CA' ? 'Courant' : 'Épargne' }}
+          </span>
+        </td>
+        <td class="fw-semibold">{{ a.balance | number:'1.2-2' }} MAD</td>
+        <td>
+          <span *ngIf="a.type === 'CA'">Découvert : {{ a.overDraft | number:'1.2-2' }} MAD</span>
+          <span *ngIf="a.type === 'SA'">Taux : {{ a.interestRate }}%</span>
+        </td>
+        <td>
+          <a [routerLink]="['/accounts', a.accountId]" class="btn btn-sm btn-outline-primary me-1" title="Opérations">
+            <i class="bi bi-arrow-left-right"></i>
+          </a>
+          <button class="btn btn-sm btn-danger" (click)="deleteAccount(a)"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>
+      <tr *ngIf="accounts.length === 0">
+        <td colspan="6" class="text-center text-muted py-3">Aucun compte trouvé.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
